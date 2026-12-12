@@ -1,0 +1,3 @@
+- insert:
+    - id: chat-zoom-wider-composer
+      name: '@local/dsh-chat-zoom-wider-composer'

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Wider composer and chat zoom",
+    "description": "Fixes the message input box at 140% of the chat base width and adds A-/A+ chat text zoom plus an independent W-/W+ column width zoom that reclaims the transcript gutters so the column reaches the panel edges."
+  }
+}
