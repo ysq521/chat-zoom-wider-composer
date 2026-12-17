@@ -6,8 +6,8 @@
  * 1. Frozen 140% composer: the main conversation's input card and the dock
  *    cards above it (queue, todo) are fixed at 1.4x the host base width
  *    (capped at 85vw) plus the original +160px widening, by re-binding
- *    `--dsh-composer-card-max-width` on the conversation scroll element. The
- *    width buttons never change it. Height is never changed.
+ *    `--dsh-composer-card-max-width` on the conversation body. The width
+ *    buttons never change it. Height is never changed.
  *
  * 2. Chat text zoom: an A-/100%/A+ control in `conversation.composer.dock`
  *    scales the chat flow typography between 80% and 160% in 5% steps. The
@@ -18,13 +18,15 @@
  *    compose.
  *
  * 3. Chat width zoom: an independent 宽-/100%/宽+ control (main conversation
- *    only) scales `--dsh-chat-content-width` between 60% and 150% in 5%
- *    steps on an unclamped base, capped at 130vw, and reclaims the transcript
- *    scroller's side padding, so the message column, message bubbles, and
- *    wide tables widen toward the panel edges while the composer stays
- *    frozen. The host width drag handles are hidden while the override is
- *    active because their geometry reads the unzoomed axis on the parent
- *    element.
+ *    only) scales the body's width axis (--dsh-chat-content-width-resolved /
+ *    --dsh-chat-content-width) between 60% and 150% in 5% steps on an
+ *    unclamped base, capped at 130vw, and reclaims the transcript scroller's
+ *    side padding, so the message column, message bubbles, and wide tables
+ *    widen toward the panel edges while the composer stays frozen. Writing
+ *    the resolved axis on the body keeps DSH 0.3's end-reserve calculation
+ *    (right-hand room for a pinned session panel) consistent with the zoom.
+ *    The host width drag handles are hidden while the override is active
+ *    because their geometry reads the unzoomed axis on the parent element.
  */
 window.__ModuleLoader__.load({
   id: '@local/dsh-chat-zoom-wider-composer',
@@ -147,10 +149,14 @@ window.__ModuleLoader__.load({
      * capped at 85vw, plus the original +160px widening (192px offset from
      * the axis). Only the composer stack reads this variable; the transcript
      * column reads --dsh-chat-content-width, which the width control owns.
+     *
+     * Declared on the Conversation body ([data-conversation-content]) because
+     * DSH 0.3 no longer inherits the width inputs (--dsh-chat-user-width,
+     * --dsh-conversation-column-width): they exist only on the body itself.
      * Control styles use theme tokens only and plugin-prefixed classes.
      */
     const STATIC_CSS = `
-[data-slot='main.conversation'] [data-conversation-scroll] {
+[data-slot='main.conversation'] [data-conversation-content] {
   --dsh-chat-base-width: var(--dsh-chat-user-width, clamp(680px, calc(var(--dsh-conversation-column-width, 0px) * 0.64), 920px));
   --dsh-composer-card-max-width: calc(min(calc(var(--dsh-chat-base-width) * 1.4), 85vw) + 192px);
 }
@@ -302,17 +308,29 @@ window.__ModuleLoader__.load({
      * 140% axis, not this variable. While the override is active the host
      * width drag handles are hidden: their geometry reads the unzoomed axis
      * on the parent element and would otherwise sit misplaced.
+     *
+     * DSH 0.3 derives the chat "end reserve" (room kept on the right for a
+     * pinned session panel) from --dsh-chat-content-width-resolved on the
+     * Conversation body. Overriding only --dsh-chat-content-width on the
+     * scroll element left that math on the unzoomed width, and the body
+     * padded the scrollport's end by a stale inset: the column shifted left
+     * with a large empty band on the right. The zoom therefore writes the
+     * resolved axis on the body itself (and the alias, which keeps DSH
+     * 0.2.x working); every derivation - end inset, aside gutter, handles -
+     * now sees the zoomed width.
      */
     function widthOverrides() {
       const factor = widthFactor.get()
       if (factor === DEFAULT_FACTOR) return ''
+      const zoomed = `min(calc(var(--dsh-chat-zoom-base) * ${factor}), 130vw)`
       return `
-[data-slot='main.conversation'] [data-conversation-scroll] {
+[data-slot='main.conversation'] [data-conversation-content] {
   --dsh-chat-zoom-base: var(--dsh-chat-user-width, max(680px, calc(var(--dsh-conversation-column-width, 0px) * 0.64)));
-  --dsh-chat-content-width: min(calc(var(--dsh-chat-zoom-base) * ${factor}), 130vw);
+  --dsh-chat-content-width-resolved: ${zoomed};
+  --dsh-chat-content-width: ${zoomed};
 }
 
-[data-slot='main.conversation'] :has(> [data-chat-flow]) {
+[data-slot='main.conversation'] :has(> [data-chat-flow]:not([data-step-process-content])) {
   padding-left: 8px;
   padding-right: 8px;
 }
