@@ -10,7 +10,7 @@
  *    buttons never change it. Height is never changed.
  *
  * 2. Chat text zoom: an A-/100%/A+ control in `conversation.composer.dock`
- *    scales the chat flow typography between 80% and 160% in 5% steps. The
+ *    scales the chat flow typography between 80% and 200% in 5% steps. The
  *    override follows the theme's derivation in ui-theme
  *    gradient-shadow-text.css: primary/secondary/code sizes and deltas, plus
  *    the markdown token ladder, all computed from the Settings font size
@@ -122,7 +122,7 @@ window.__ModuleLoader__.load({
       return { get: () => value, set, subscribe, use }
     }
 
-    const textZoom = createStoredFactor('dsh.chat-zoom-wider-composer.zoom', 0.8, 1.6, 0.05)
+    const textZoom = createStoredFactor('dsh.chat-zoom-wider-composer.zoom', 0.8, 2, 0.05)
     const widthFactor = createStoredFactor('dsh.chat-zoom-wider-composer.width', 0.6, 1.5, 0.05)
 
     /* ---- stylesheets ---- */
@@ -438,7 +438,7 @@ window.__ModuleLoader__.load({
         {
           factor: textZoom,
           min: 0.8,
-          max: 1.6,
+          max: 2,
           step: 0.05,
           aria: t('ariaLabel'),
           hint: t('ariaLabel'),
